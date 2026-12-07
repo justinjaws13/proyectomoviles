@@ -1,17 +1,17 @@
 const String getPokemonListQuery = """
 query GetPokemonList {
-  pokemon_v2_pokemon(limit: 100) {
+  pokemon(limit: 100) {
     id
     name
-    pokemon_v2_pokemontypes {
-      pokemon_v2_type {
+    pokemontypes {
+      type {
         name
       }
     }
-    pokemon_v2_pokemonspecy {
+    pokemonspecy {
       generation_id
     }
-    pokemon_v2_pokemonsprites {
+    pokemonsprites {
       sprites
     }
   }

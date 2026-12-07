@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:pokedex_final/FilterSection.dart';
@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'pokemon_details_screen.dart';
 import 'queries/graphql_queries.dart';
 
-const Map<String, IconData> _typeIcons = {
+final Map<String, IconData> _typeIcons = {
   'grass': Icons.grass,
   'fire': Icons.local_fire_department,
   'water': Icons.water_drop,
@@ -17,15 +17,15 @@ const Map<String, IconData> _typeIcons = {
   'psychic': Icons.psychology,
   'fighting': Icons.sports_mma,
   'bug': Icons.bug_report,
-  'ghost': FontAwesomeIcons.ghost,
+  'ghost': FontAwesomeIcons.ghost.data,
   'normal': Icons.circle,
   'poison': Icons.science,
   'ice': Icons.ac_unit,
-  'dark': FontAwesomeIcons.moon,
-  'steel': FontAwesomeIcons.screwdriver,
-  'dragon': FontAwesomeIcons.dragon,
-  'fairy': FontAwesomeIcons.wandMagic,
-  'flying': FontAwesomeIcons.feather,
+  'dark': FontAwesomeIcons.moon.data,
+  'steel': FontAwesomeIcons.screwdriver.data,
+  'dragon': FontAwesomeIcons.dragon.data,
+  'fairy': FontAwesomeIcons.wandMagic.data,
+  'flying': FontAwesomeIcons.feather.data,
 };
 
 class HomeScreen extends StatefulWidget {
@@ -134,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             icon: Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.red.withOpacity(0.2), // Fondo semitransparente rojo
+                color: Colors.red.withValues(alpha: 0.2), // Fondo semitransparente rojo
               ),
               padding: const EdgeInsets.all(8),
               child: Icon(
@@ -216,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   return Center(child: Text('Error al cargar datos: ${result.exception.toString()}'));
                 }
 
-                final pokedex = (result.data?['pokemon_v2_pokemon'] as List?)
+                final pokedex = (result.data?['pokemon'] as List?)
                     ?.cast<Map<String, dynamic>>() ??
                     [];
 
@@ -229,20 +229,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     return favoritePokemonIds.contains(pokemon['id']);
                   }
 
-                  final types = (pokemon['pokemon_v2_pokemontypes'] as List?)
+                  final types = (pokemon['pokemontypes'] as List?)
                       ?.map((typeData) =>
-                      (typeData['pokemon_v2_type']['name'] as String).toLowerCase())
+                      (typeData['type']['name'] as String).toLowerCase())
                       .toList() ??
                       [];
-                  final generation = pokemon['pokemon_v2_pokemonspecy']?['generation_id'];
+                  final generation = pokemon['pokemonspecy']?['generation_id'];
 
-                  final abilities = (pokemon['pokemon_v2_pokemonabilities'] as List?)
+                  final abilities = (pokemon['pokemonabilities'] as List?)
                       ?.map((abilityData) =>
-                  abilityData['pokemon_v2_ability']['name'] as String)
+                  abilityData['ability']['name'] as String)
                       .toList() ??
                       [];
 
-                  final power = ((pokemon['pokemon_v2_pokemonstats'] as List?) ?? [])
+                  final power = ((pokemon['pokemonstats'] as List?) ?? [])
                       .fold<int>(0, (sum, stat) => sum + ((stat['base_stat'] ?? 0) as int));
 
                   final name = (pokemon['name'] as String).toLowerCase();
@@ -275,20 +275,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         (a['id'] as int).compareTo(b['id'] as int));
                   } else if (selectedSortOrder == 'power') {
                     filteredPokedex.sort((a, b) {
-                      final powerA = ((a['pokemon_v2_pokemonstats'] as List?) ?? [])
+                      final powerA = ((a['pokemonstats'] as List?) ?? [])
                           .fold<int>(0, (sum, stat) => sum + ((stat['base_stat'] ?? 0) as int));
-                      final powerB = ((b['pokemon_v2_pokemonstats'] as List?) ?? [])
+                      final powerB = ((b['pokemonstats'] as List?) ?? [])
                           .fold<int>(0, (sum, stat) => sum + ((stat['base_stat'] ?? 0) as int));
                       return powerB.compareTo(powerA);
                     });
                   } else if (selectedSortOrder == 'type') {
                     filteredPokedex.sort((a, b) {
-                      final typesA = (a['pokemon_v2_pokemontypes'] as List?)
-                          ?.map((typeData) => typeData['pokemon_v2_type']['name'] as String)
+                      final typesA = (a['pokemontypes'] as List?)
+                          ?.map((typeData) => typeData['type']['name'] as String)
                           .toList() ??
                           [];
-                      final typesB = (b['pokemon_v2_pokemontypes'] as List?)
-                          ?.map((typeData) => typeData['pokemon_v2_type']['name'] as String)
+                      final typesB = (b['pokemontypes'] as List?)
+                          ?.map((typeData) => typeData['type']['name'] as String)
                           .toList() ??
                           [];
                       final firstTypeA = typesA.isNotEmpty ? typesA.first : '';
@@ -297,14 +297,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     });
                   } else if (selectedSortOrder == 'ability') {
                     filteredPokedex.sort((a, b) {
-                      final abilitiesA = (a['pokemon_v2_pokemonabilities'] as List?)
+                      final abilitiesA = (a['pokemonabilities'] as List?)
                           ?.map((abilityData) =>
-                      abilityData['pokemon_v2_ability']['name'] as String)
+                      abilityData['ability']['name'] as String)
                           .toList() ??
                           [];
-                      final abilitiesB = (b['pokemon_v2_pokemonabilities'] as List?)
+                      final abilitiesB = (b['pokemonabilities'] as List?)
                           ?.map((abilityData) =>
-                      abilityData['pokemon_v2_ability']['name'] as String)
+                      abilityData['ability']['name'] as String)
                           .toList() ??
                           [];
                       final firstAbilityA = abilitiesA.isNotEmpty ? abilitiesA.first : '';
@@ -330,13 +330,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     final pokemonId = pokemon['id'];
                     final isFavorite = favoritePokemonIds.contains(pokemonId);
 
-                    final types = (pokemon['pokemon_v2_pokemontypes'] as List?)
+                    final types = (pokemon['pokemontypes'] as List?)
                         ?.map((typeData) =>
-                    typeData['pokemon_v2_type']['name'] as String)
+                    typeData['type']['name'] as String)
                         .toList() ??
                         ['Unknown'];
 
-                    final spriteData = pokemon['pokemon_v2_pokemonsprites']?.first['sprites'];
+                    final spriteData = pokemon['pokemonsprites']?.first['sprites'];
                     final imageUrl = spriteData != null ? spriteData['front_default'] : null;
 
                     return GestureDetector(
@@ -369,8 +369,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              _getTypeColor(types.first).withOpacity(0.8),
-                              _getTypeColor(types.first).withOpacity(0.4),
+                              _getTypeColor(types.first).withValues(alpha: 0.8),
+                              _getTypeColor(types.first).withValues(alpha: 0.4),
                             ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,

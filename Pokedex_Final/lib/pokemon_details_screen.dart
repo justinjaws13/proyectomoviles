@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -103,16 +103,16 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
     final pokemonDetail = widget.filteredPokedex[currentIndex];
 
     // Acceder a los sprites
-    final spriteData = pokemonDetail['pokemon_v2_pokemonsprites'];
+    final spriteData = pokemonDetail['pokemonsprites'];
     final imageUrl = (spriteData.isNotEmpty && spriteData[0]['sprites'] != null
         ? spriteData[0]['sprites']['front_default']
         : '')?.toString() ??
         '';
 
     // Cadena evolutiva completa (usando la lista completa de Pokémon)
-    final speciesData = pokemonDetail['pokemon_v2_pokemonspecy'];
-    final evolutionChain = speciesData['pokemon_v2_evolutionchain']
-    ['pokemon_v2_pokemonspecies'];
+    final speciesData = pokemonDetail['pokemonspecy'];
+    final evolutionChain = speciesData['evolutionchain']
+    ['pokemonspecies'];
 
     final allEvolutions = evolutionChain.map<Map<String, String>>((evolution) {
       final evolutionName = (evolution['name'] ?? 'Unknown').toString();
@@ -123,10 +123,10 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
         orElse: () => {}, // Aquí puede estar el problema
       );
 
-      final evolutionImage = (matchedPokemon['pokemon_v2_pokemonsprites']
+      final evolutionImage = (matchedPokemon['pokemonsprites']
           ?.isNotEmpty ==
           true)
-          ? matchedPokemon['pokemon_v2_pokemonsprites'][0]['sprites']
+          ? matchedPokemon['pokemonsprites'][0]['sprites']
       ['front_default']
           .toString()
           : '';
@@ -139,8 +139,8 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
 
 
     // Colores
-    final pokemonType = pokemonDetail['pokemon_v2_pokemontypes'][0]
-    ['pokemon_v2_type']['name'];
+    final pokemonType = pokemonDetail['pokemontypes'][0]
+    ['type']['name'];
     final typeColors = _getTypeGradient(pokemonType);
 
     return Scaffold(
@@ -225,8 +225,8 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                     _buildCard(
                       title: "Types",
                       content: Text(
-                        pokemonDetail['pokemon_v2_pokemontypes']
-                            .map((type) => type['pokemon_v2_type']['name'])
+                        pokemonDetail['pokemontypes']
+                            .map((type) => type['type']['name'])
                             .join(', '),
                         style: const TextStyle(fontSize: 16, color: Colors.black87),
                       ),
@@ -234,9 +234,9 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                     ),
                     _buildCard(
                       title: "Abilities",
-                      content: Text(pokemonDetail['pokemon_v2_pokemonabilities']
+                      content: Text(pokemonDetail['pokemonabilities']
                           .map((ability) =>
-                      ability['pokemon_v2_ability']['name'])
+                      ability['ability']['name'])
                           .join(', '),
                         style: const TextStyle(fontSize: 16, color: Colors.black87),
                       ),
@@ -244,13 +244,13 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                     ),
                     _buildCard(
                       title: "Stats",
-                      content: _buildStatsTable(pokemonDetail['pokemon_v2_pokemonstats']),
+                      content: _buildStatsTable(pokemonDetail['pokemonstats']),
                       icon: Icons.bar_chart,
                     ),
                     _buildCard(
                       title: "Moves",
-                      content: Text(pokemonDetail['pokemon_v2_pokemonmoves']
-                          .map((move) => move['pokemon_v2_move']['name'])
+                      content: Text(pokemonDetail['pokemonmoves']
+                          .map((move) => move['move']['name'])
                           .join(', '),
                         style: const TextStyle(fontSize: 16, color: Colors.black87),
                       ),
@@ -338,9 +338,9 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                     itemCount: widget.fullPokedex.length, // Lista completa de Pokémon
                     itemBuilder: (context, index) {
                       final otherPokemon = widget.fullPokedex[index];
-                      final otherImageUrl = (otherPokemon['pokemon_v2_pokemonsprites'].isNotEmpty &&
-                          otherPokemon['pokemon_v2_pokemonsprites'][0]['sprites'] != null)
-                          ? otherPokemon['pokemon_v2_pokemonsprites'][0]['sprites']['front_default']
+                      final otherImageUrl = (otherPokemon['pokemonsprites'].isNotEmpty &&
+                          otherPokemon['pokemonsprites'][0]['sprites'] != null)
+                          ? otherPokemon['pokemonsprites'][0]['sprites']['front_default']
                           : '';
 
                       return GestureDetector(
@@ -399,7 +399,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: Colors.black.withOpacity(0.05), // Fondo semitransparente
+          color: Colors.black.withValues(alpha: 0.05), // Fondo semitransparente
         ),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -436,7 +436,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   Widget _buildStatsTable(List stats) {
     return Column(
       children: stats.map<Widget>((stat) {
-        final statName = stat['pokemon_v2_stat']['name'].toString().toUpperCase();
+        final statName = stat['stat']['name'].toString().toUpperCase();
         final baseStat = stat['base_stat'];
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -507,7 +507,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
           const SizedBox(height: 8),
           // Imagen del Pokémon
           CachedNetworkImage(
-            imageUrl: pokemonDetail['pokemon_v2_pokemonsprites'][0]['sprites']
+            imageUrl: pokemonDetail['pokemonsprites'][0]['sprites']
             ['front_default'] ??
                 '',
             height: 150,
@@ -518,7 +518,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
           const SizedBox(height: 16),
           // Tipos del Pokémon
           Text(
-            "Type: ${pokemonDetail['pokemon_v2_pokemontypes'].map((type) => type['pokemon_v2_type']['name']).join(', ')}",
+            "Type: ${pokemonDetail['pokemontypes'].map((type) => type['type']['name']).join(', ')}",
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white,
@@ -535,7 +535,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
           const SizedBox(height: 8),
           // Habilidades del Pokémon
           Text(
-            "Abilities: ${pokemonDetail['pokemon_v2_pokemonabilities'].map((ability) => ability['pokemon_v2_ability']['name']).join(', ')}",
+            "Abilities: ${pokemonDetail['pokemonabilities'].map((ability) => ability['ability']['name']).join(', ')}",
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white,
@@ -553,12 +553,12 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
           // Estadísticas del Pokémon
           Expanded(
             child: ListView(
-              children: pokemonDetail['pokemon_v2_pokemonstats']
+              children: pokemonDetail['pokemonstats']
                   .map<Widget>((stat) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2.0),
                   child: Text(
-                    "${stat['pokemon_v2_stat']['name'].toString().toUpperCase()}: ${stat['base_stat']}",
+                    "${stat['stat']['name'].toString().toUpperCase()}: ${stat['base_stat']}",
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,

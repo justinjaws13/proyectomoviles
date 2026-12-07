@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_final/home_screen.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 
@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final HttpLink httpLink = HttpLink(
-      'https://beta.pokeapi.co/graphql/v1beta',
+      'https://graphql.pokeapi.co/v1beta2',
       defaultHeaders: {
         'Content-Type': 'application/json',
       },
@@ -24,6 +24,8 @@ class MyApp extends StatelessWidget {
       GraphQLClient(
         link: httpLink,
         cache: GraphQLCache(),
+        // La lista completa (~1350 Pokémon, ~21 MB) tarda ~20 s; el valor por defecto (5 s) la cancela.
+        queryRequestTimeout: const Duration(seconds: 90),
       ),
     );
 

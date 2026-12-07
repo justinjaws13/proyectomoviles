@@ -1,41 +1,41 @@
 const String getPokemonListQuery = """
  query GetPokemonList(\$limit: Int, \$offset: Int) {
-    pokemon_v2_pokemon(order_by: {id: asc}, limit: \$limit, offset: \$offset) {
+    pokemon(order_by: {id: asc}, limit: \$limit, offset: \$offset) {
       id
       name
       height
       weight
-      pokemon_v2_pokemonspecy {
+      pokemonspecy {
         generation_id
         evolves_from_species_id
-        pokemon_v2_evolutionchain {
-          pokemon_v2_pokemonspecies(order_by: {id: asc}) {
+        evolutionchain {
+          pokemonspecies(order_by: {id: asc}) {
             name
           }
         }
       }
-      pokemon_v2_pokemontypes {
-        pokemon_v2_type {
+      pokemontypes {
+        type {
           name
         }
       }
-      pokemon_v2_pokemonabilities {
-        pokemon_v2_ability {
+      pokemonabilities {
+        ability {
           name
         }
       }
-      pokemon_v2_pokemonstats {
+      pokemonstats {
         base_stat
-        pokemon_v2_stat {
+        stat {
           name
         }
       }
-      pokemon_v2_pokemonmoves(limit: 20) {  
-        pokemon_v2_move {
+      pokemonmoves(limit: 20) {  
+        move {
           name
         }
       }
-      pokemon_v2_pokemonsprites {
+      pokemonsprites {
         sprites
       }
     }

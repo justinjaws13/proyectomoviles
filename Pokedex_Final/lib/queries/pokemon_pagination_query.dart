@@ -1,17 +1,17 @@
 const String getPokemonPaginationQuery = """
 query GetPokemonPagination(\$offset: Int!, \$limit: Int!) {
-  pokemon_v2_pokemon(limit: \$limit, offset: \$offset) {
+  pokemon(limit: \$limit, offset: \$offset) {
     id
     name
-    pokemon_v2_pokemontypes {
-      pokemon_v2_type {
+    pokemontypes {
+      type {
         name
       }
     }
-    pokemon_v2_pokemonspecy {
+    pokemonspecy {
       generation_id
     }
-    pokemon_v2_pokemonsprites {
+    pokemonsprites {
       sprites
     }
   }

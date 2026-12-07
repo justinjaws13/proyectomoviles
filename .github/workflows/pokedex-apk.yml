@@ -1,0 +1,44 @@
+name: Pokedex APK
+
+# Compila el APK de Pokedex_Final y lo deja como artefacto descargable
+# en la pestaña "Actions" del repositorio.
+on:
+  push:
+    paths:
+      - "Pokedex_Final/**"
+      - ".github/workflows/pokedex-apk.yml"
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Pokedex_Final
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2 # misma versión que se usa en local
+          cache: true
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Compilar APK release
+        run: flutter build apk --release
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokedex-apk
+          path: Pokedex_Final/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
